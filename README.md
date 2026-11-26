@@ -1,6 +1,6 @@
 # Lightsaber Fencing System
 
-A real-time electronic scoring system for lightsaber fencing. Capacitive sensors in multi-zone vests detect hits, and custom firmware plays synchronized audio feedback.
+A real-time electronic scoring system for lightsaber fencing. Capacitive sensors in multi-zone vests detect hits, and custom firmware plays synchronized audio feedback. Created for ECE445L Final Project.
 
 ## Overview
 
