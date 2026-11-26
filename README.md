@@ -45,22 +45,12 @@ lightsaber-fencing-system/
 └── README.md
 ```
 
-## Getting Started
-
 ### Prerequisites
 
 - Code Composer Studio
 - Arduino IDE
 
-### Build and Flash
-
-```bash
-cd firmware
-make
-make flash
-```
-
-### Calibration
+\### Calibration
 
 1. Power on the system with both vests worn and no saber contact.
 2. Run the calibration routine to record the baseline capacitance for each zone.
