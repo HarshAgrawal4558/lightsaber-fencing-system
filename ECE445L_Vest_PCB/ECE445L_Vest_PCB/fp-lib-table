@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "ECE445L")(type "KiCad")(uri "C:/Users/tihar/445L/lab-6-tihar-deehar/hw/Part Libraries/ECE445L.pretty")(options "")(descr ""))
+)

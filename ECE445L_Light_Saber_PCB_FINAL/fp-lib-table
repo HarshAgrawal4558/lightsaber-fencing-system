@@ -1,0 +1,5 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "ECE445L")(type "KiCad")(uri "${KIPRJMOD}/../Part Libraries/ECE445L.pretty")(options "")(descr ""))
+  (lib (name "footprints")(type "KiCad")(uri "C:/Users/maste/Downloads/GY-521 (1)/footprints.pretty")(options "")(descr ""))
+)
