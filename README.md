@@ -34,14 +34,13 @@ lightsaber-fencing-system/
 ├── docs/          # Photos, demo media, design notes
 └── README.md
 
-Getting Started
-Prerequisites
+#**Getting Started
+**Prerequisites
 <Toolchain, e.g. Code Composer Studio / PlatformIO / Arduino IDE>
 <Programmer / debugger>
 
-Build and Flash
+**Build and Flash
 bash
-# Replace with your actual build steps
 cd firmware
 make
 make flash
