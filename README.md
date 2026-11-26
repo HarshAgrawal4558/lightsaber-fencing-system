@@ -1,8 +1,8 @@
-Lightsaber Fencing System
+**Lightsaber Fencing System**
 
 A real-time electronic scoring system for lightsaber fencing. Capacitive sensors in multi-zone vests detect hits, and custom firmware plays synchronized audio feedback.
 
-Overview-
+Overview
 Two fencers wear vests divided into scoring zones. When a saber touches a zone, the system detects the contact, identifies the zone, and responds with sound and a score update. The design goals were low latency and few false positives.
 
 Features:
@@ -20,10 +20,10 @@ Hardware: capacitive sensing electrodes, vest wiring, and supporting circuitry.
 Firmware: sensor sampling, debouncing, zone identification, and scoring logic.
 Audio: sound playback triggered by hit events.
 Hardware
-Microcontroller: <MCU model>
+Microcontroller: TM4C
 Sensing: capacitive touch electrodes, one per scoring zone
-Audio: <amplifier / speaker / DFPlayer / etc.>
-Design tools: <KiCad / Altium>
+Audio: speaker
+Design tools: KiCad
 
 A full bill of materials is in hardware/BOM.md.
 
@@ -36,8 +36,7 @@ lightsaber-fencing-system/
 
 #**Getting Started
 **Prerequisites
-<Toolchain, e.g. Code Composer Studio / PlatformIO / Arduino IDE>
-<Programmer / debugger>
+Code Composer Studio & Arduino IDE>
 
 **Build and Flash
 bash
