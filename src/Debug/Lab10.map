@@ -1,0 +1,578 @@
+******************************************************************************
+                  TI ARM Linker PC v20.2.7                     
+******************************************************************************
+>> Linked Wed Apr 22 23:49:31 2026
+
+OUTPUT FILE NAME:   <Lab10.out>
+ENTRY POINT SYMBOL: "_c_int00_noargs"  address: 000021cd
+
+
+MEMORY CONFIGURATION
+
+         name            origin    length      used     unused   attr    fill
+----------------------  --------  ---------  --------  --------  ----  --------
+  FLASH                 00000000   00040000  000022bb  0003dd45  R  X
+  SRAM                  20000000   00008000  000002d0  00007d30  RW X
+
+
+SEGMENT ALLOCATION MAP
+
+run origin  load origin   length   init length attrs members
+----------  ----------- ---------- ----------- ----- -------
+00000000    00000000    000022c0   000022c0    r-x
+  00000000    00000000    0000026c   0000026c    r-- .intvecs
+  0000026c    0000026c    00001fc6   00001fc6    r-x .text
+  00002232    00002232    00000051   00000051    r-- .const
+  00002288    00002288    00000038   00000038    r-- .cinit
+20000000    20000000    000002d0   00000000    rw-
+  20000000    20000000    00000200   00000000    rw- .stack
+  20000200    20000200    000000c0   00000000    rw- .bss
+  200002c0    200002c0    00000010   00000000    rw- .data
+
+
+SECTION ALLOCATION MAP
+
+ output                                  attributes/
+section   page    origin      length       input sections
+--------  ----  ----------  ----------   ----------------
+.intvecs   0    00000000    0000026c     
+                  00000000    0000026c     tm4c123gh6pm_startup_ccs.obj (.intvecs)
+
+.text      0    0000026c    00001fc6     
+                  0000026c    000009e4     Lab10.obj (.text)
+                  00000c50    0000044c     esp_uart_driver.obj (.text)
+                  0000109c    00000380     QT1070.obj (.text)
+                  0000141c    0000035c     UART5.obj (.text)
+                  00001778    0000034e     UART.obj (.text)
+                  00001ac6    00000002     --HOLE-- [fill = 0]
+                  00001ac8    0000031c     I2C0.obj (.text)
+                  00001de4    00000112     tm4c123gh6pm_startup_ccs.obj (.text)
+                  00001ef6    00000002     --HOLE-- [fill = 0]
+                  00001ef8    000000fc     DAC.obj (.text)
+                  00001ff4    0000009c     rtsv7M4_T_le_v4SPD16_eabi.lib : memcpy_t2.asm.obj (.text)
+                  00002090    00000090     Clock.obj (.text)
+                  00002120    00000068     rtsv7M4_T_le_v4SPD16_eabi.lib : copy_decompress_lzss.c.obj (.text:decompress:lzss:__TI_decompress_lzss)
+                  00002188    00000044                                   : autoinit.c.obj (.text:__TI_auto_init_nobinit_nopinit:__TI_auto_init_nobinit_nopinit)
+                  000021cc    00000034                                   : boot_cortex_m.c.obj (.text:_c_int00_noargs:_c_int00_noargs)
+                  00002200    0000001c                                   : copy_zero_init.c.obj (.text:decompress:ZI:__TI_zero_init_nomemset:__TI_zero_init_nomemset)
+                  0000221c    0000000e                                   : copy_decompress_none.c.obj (.text:decompress:none:__TI_decompress_none)
+                  0000222a    00000004                                   : pre_init.c.obj (.text:_system_pre_init)
+                  0000222e    00000004                                   : exit.c.obj (.text:abort:abort)
+
+.const     0    00002232    00000051     
+                  00002232    00000040     music.obj (.const:sineTable)
+                  00002272    00000011     Lab10.obj (.const:.string:$P$T0$1)
+
+.cinit     0    00002288    00000038     
+                  00002288    00000010     (.cinit..data.load) [load image, compression = lzss]
+                  00002298    0000000c     (__TI_handler_table)
+                  000022a4    00000004     --HOLE-- [fill = 0]
+                  000022a8    00000008     (.cinit..bss.load) [load image, compression = zero_init]
+                  000022b0    00000010     (__TI_cinit_table)
+
+.init_array 
+*          0    00000000    00000000     UNINITIALIZED
+
+.bss       0    20000200    000000c0     UNINITIALIZED
+                  20000200    00000080     esp_uart_driver.obj (.bss:esp_rx_buf)
+                  20000280    00000040     esp_uart_driver.obj (.bss:esp_tx_buf)
+
+.data      0    200002c0    00000010     UNINITIALIZED
+                  200002c0    00000008     Lab10.obj (.data)
+                  200002c8    00000004     Clock.obj (.data)
+                  200002cc    00000004     esp_uart_driver.obj (.data)
+
+.stack     0    20000000    00000200     UNINITIALIZED
+                  20000000    00000004     rtsv7M4_T_le_v4SPD16_eabi.lib : boot_cortex_m.c.obj (.stack)
+                  20000004    000001fc     --HOLE--
+
+__llvm_prf_cnts 
+*          0    20000000    00000000     UNINITIALIZED
+
+MODULE SUMMARY
+
+       Module                         code   ro data   rw data
+       ------                         ----   -------   -------
+    .\
+       Lab10.obj                      2532   17        8      
+       esp_uart_driver.obj            1100   0         196    
+       QT1070.obj                     896    0         0      
+       tm4c123gh6pm_startup_ccs.obj   274    620       0      
+       UART5.obj                      860    0         0      
+       UART.obj                       846    0         0      
+       I2C0.obj                       796    0         0      
+       DAC.obj                        252    0         0      
+       Clock.obj                      144    0         4      
+       music.obj                      0      64        0      
+    +--+------------------------------+------+---------+---------+
+       Total:                         7700   701       208    
+                                                              
+    C:\ti\ccs2040\ccs\tools\compiler\TM4C\lib\rtsv7M4_T_le_v4SPD16_eabi.lib
+       memcpy_t2.asm.obj              156    0         0      
+       copy_decompress_lzss.c.obj     104    0         0      
+       autoinit.c.obj                 68     0         0      
+       boot_cortex_m.c.obj            52     0         0      
+       copy_zero_init.c.obj           28     0         0      
+       copy_decompress_none.c.obj     14     0         0      
+       exit.c.obj                     4      0         0      
+       pre_init.c.obj                 4      0         0      
+    +--+------------------------------+------+---------+---------+
+       Total:                         430    0         0      
+                                                              
+       Stack:                         0      0         512    
+       Linker Generated:              0      52        0      
+    +--+------------------------------+------+---------+---------+
+       Grand Total:                   8130   753       720    
+
+
+LINKER GENERATED COPY TABLES
+
+__TI_cinit_table @ 000022b0 records: 2, size/record: 8, table size: 16
+	.data: load addr=00002288, load size=00000010 bytes, run addr=200002c0, run size=00000010 bytes, compression=lzss
+	.bss: load addr=000022a8, load size=00000008 bytes, run addr=20000200, run size=000000c0 bytes, compression=zero_init
+
+
+LINKER GENERATED HANDLER TABLE
+
+__TI_handler_table @ 00002298 records: 3, size/record: 4, table size: 12
+	index: 0, handler: __TI_decompress_lzss
+	index: 1, handler: __TI_decompress_none
+	index: 2, handler: __TI_zero_init
+
+
+GLOBAL SYMBOLS: SORTED ALPHABETICALLY BY Name 
+
+address   name                          
+-------   ----                          
+00001e15  ADC0Seq0_Handler              
+00001e17  ADC0Seq1_Handler              
+00001e19  ADC0Seq2_Handler              
+00001e1b  ADC0Seq3_Handler              
+00001e59  ADC1Seq0_Handler              
+00001e5b  ADC1Seq1_Handler              
+00001e5d  ADC1Seq2_Handler              
+00001e5f  ADC1Seq3_Handler              
+0000222f  C$$EXIT                       
+00001e47  CAN0_Handler                  
+00001e49  CAN1_Handler                  
+00001e4b  CAN2_Handler                  
+00002107  Clock_GetFreq                 
+00002091  Clock_InitFastest             
+00001e2b  Comp0_Handler                 
+00001e2d  Comp1_Handler                 
+00001e2f  Comp2_Handler                 
+00001df3  DebugMon_Handler              
+00001edd  DisableInterrupts             
+00000ff7  ESP32_SendData                
+00000fc1  ESP_ClearRxBuffer             
+00000fed  ESP_GetRxBuffer               
+00000ff1  ESP_GetRxPos                  
+00000cfb  ESP_Init                      
+00000cc7  ESP_LED_Init                  
+00000cef  ESP_LED_ToggleRed             
+00000d1f  ESP_ReadChar                  
+00000d27  ESP_ReadLine                  
+00000d77  ESP_SendABC                   
+00000d0f  ESP_SendChar                  
+00000d03  ESP_SendString                
+00001ee1  EnableInterrupts              
+00001eed  EndCritical                   
+00001e4d  Ethernet_Handler              
+00001e63  ExtBus_Handler                
+00001e9d  FPU_Handler                   
+00001ead  Fan0_Handler                  
+00001e33  FlashCtl_Handler              
+00001df9  GPIOPortA_Handler             
+00001dfb  GPIOPortB_Handler             
+00001dfd  GPIOPortC_Handler             
+00001dff  GPIOPortD_Handler             
+00001e01  GPIOPortE_Handler             
+00001e35  GPIOPortF_Handler             
+00001e37  GPIOPortG_Handler             
+00001e39  GPIOPortH_Handler             
+00001e65  GPIOPortJ_Handler             
+00001e67  GPIOPortK_Handler             
+00001e69  GPIOPortL_Handler             
+00001ea7  GPIOPortM_Handler             
+00001ea9  GPIOPortN_Handler             
+00001eb1  GPIOPortP1_Handler            
+00001eb3  GPIOPortP2_Handler            
+00001eb5  GPIOPortP3_Handler            
+00001eb7  GPIOPortP4_Handler            
+00001eb9  GPIOPortP5_Handler            
+00001ebb  GPIOPortP6_Handler            
+00001ebd  GPIOPortP7_Handler            
+00001eaf  GPIOPortP_Handler             
+00001ec1  GPIOPortQ1_Handler            
+00001ec3  GPIOPortQ2_Handler            
+00001ec5  GPIOPortQ3_Handler            
+00001ec7  GPIOPortQ4_Handler            
+00001ec9  GPIOPortQ5_Handler            
+00001ecb  GPIOPortQ6_Handler            
+00001ecd  GPIOPortQ7_Handler            
+00001ebf  GPIOPortQ_Handler             
+00001ecf  GPIOPortR_Handler             
+00001ed1  GPIOPortS_Handler             
+00001e4f  Hibernate_Handler             
+00001e09  I2C0_Handler                  
+00001e43  I2C1_Handler                  
+00001e79  I2C2_Handler                  
+00001e7b  I2C3_Handler                  
+00001ea3  I2C4_Handler                  
+00001ea5  I2C5_Handler                  
+00001ac9  I2C_Init                      
+00001b2b  I2C_Recv                      
+00001b89  I2C_Recv2                     
+00001c11  I2C_Send1                     
+00001c63  I2C_Send2                     
+00001ced  I2C_Send3                     
+00001e61  I2S0_Handler                  
+00001ea1  LPC0_Handler                  
+00001e9f  PECI0_Handler                 
+00001e0b  PWM0Fault_Handler             
+00001e0d  PWM0Generator0_Handler        
+00001e0f  PWM0Generator1_Handler        
+00001e11  PWM0Generator2_Handler        
+00001e53  PWM0Generator3_Handler        
+00001edb  PWM1Fault_Handler             
+00001ed3  PWM1Generator0_Handler        
+00001ed5  PWM1Generator1_Handler        
+00001ed7  PWM1Generator2_Handler        
+00001ed9  PWM1Generator3_Handler        
+00001df5  PendSV_Handler                
+000013af  QT1070_Calibrate              
+00001351  QT1070_ChangeAsserted         
+000011ad  QT1070_Init                   
+000012e7  QT1070_ReadChipID             
+000012f1  QT1070_ReadDetectStatus       
+0000132b  QT1070_ReadKeyReference       
+00001305  QT1070_ReadKeySignal          
+000012fb  QT1070_ReadKeyStatus          
+000012bd  QT1070_ReadReg                
+00001361  QT1070_SoftReset              
+000012cd  QT1070_WriteReg               
+00001e13  Quadrature0_Handler           
+00001e45  Quadrature1_Handler           
+00001eab  Quadrature2_Handler           
+00001de5  ResetISR                      
+00001e07  SSI0_Handler                  
+00001e3d  SSI1_Handler                  
+00001e6b  SSI2_Handler                  
+00001e6d  SSI3_Handler                  
+00001df1  SVC_Handler                   
+00001ee5  StartCritical                 
+00001e31  SysCtl_Handler                
+00001df7  SysTick_Handler               
+00001e1f  Timer0A_Handler               
+00001e21  Timer0B_Handler               
+00001e23  Timer1A_Handler               
+00001e25  Timer1B_Handler               
+00001e27  Timer2A_Handler               
+00001e29  Timer2B_Handler               
+00001e3f  Timer3A_Handler               
+00001e41  Timer3B_Handler               
+00001e7d  Timer4A_Handler               
+00001e7f  Timer4B_Handler               
+00001e81  Timer5A_Handler               
+00001e83  Timer5B_Handler               
+00001e03  UART0_Handler                 
+00001e05  UART1_Handler                 
+00001e3b  UART2_Handler                 
+00001e6f  UART3_Handler                 
+00001e71  UART4_Handler                 
+00001e73  UART5_Handler                 
+000014ab  UART5_InChar                  
+000016e9  UART5_InString                
+00001509  UART5_InUDec                  
+000015bd  UART5_InUHex                  
+0000141d  UART5_Init                    
+000014bf  UART5_OutChar                 
+000014db  UART5_OutString               
+0000158d  UART5_OutUDec                 
+00001681  UART5_OutUHex                 
+000014f9  UART5_Out_CRLF                
+00001e75  UART6_Handler                 
+00001e77  UART7_Handler                 
+000017e1  UART_InChar                   
+00001a4d  UART_InString                 
+0000182f  UART_InUDec                   
+000018e3  UART_InUHex                   
+00001779  UART_Init                     
+000017f5  UART_OutChar                  
+00001811  UART_OutString                
+000018b3  UART_OutUDec                  
+000019a7  UART_OutUHex                  
+00001a05  UART_OutUHex2                 
+00001e51  USB0_Handler                  
+00001e1d  WDT_Handler                   
+00001ef3  WaitForInterrupt              
+00001e85  WideTimer0A_Handler           
+00001e87  WideTimer0B_Handler           
+00001e89  WideTimer1A_Handler           
+00001e8b  WideTimer1B_Handler           
+00001e8d  WideTimer2A_Handler           
+00001e8f  WideTimer2B_Handler           
+00001e91  WideTimer3A_Handler           
+00001e93  WideTimer3B_Handler           
+00001e95  WideTimer4A_Handler           
+00001e97  WideTimer4B_Handler           
+00001e99  WideTimer5A_Handler           
+00001e9b  WideTimer5B_Handler           
+20000200  __STACK_END                   
+00000200  __STACK_SIZE                  
+20000200  __STACK_TOP                   
+000022b0  __TI_CINIT_Base               
+000022c0  __TI_CINIT_Limit              
+00002298  __TI_Handler_Table_Base       
+000022a4  __TI_Handler_Table_Limit      
+00002189  __TI_auto_init_nobinit_nopinit
+00002121  __TI_decompress_lzss          
+0000221d  __TI_decompress_none          
+ffffffff  __TI_pprof_out_hndl           
+ffffffff  __TI_prof_data_size           
+ffffffff  __TI_prof_data_start          
+00000000  __TI_static_base__            
+00002201  __TI_zero_init_nomemset       
+00001ff5  __aeabi_memcpy                
+00001ff5  __aeabi_memcpy4               
+00001ff5  __aeabi_memcpy8               
+ffffffff  __binit__                     
+ffffffff  __c_args__                    
+UNDEFED   __mpu_init                    
+20000000  __stack                       
+20000000  __start___llvm_prf_cnts       
+20000000  __stop___llvm_prf_cnts        
+000021cd  _c_int00_noargs               
+UNDEFED   _system_post_cinit            
+0000222b  _system_pre_init              
+0000222f  abort                         
+ffffffff  binit                         
+00001ef9  dac_init                      
+00001f79  dac_output                    
+00000000  g_pfnVectors                  
+00000a27  main                          
+00001ff5  memcpy                        
+000019e3  outnibble                     
+00002232  sineTable                     
+00001e57  uDMA_Error                    
+00001e55  uDMA_Handler                  
+
+
+GLOBAL SYMBOLS: SORTED BY Symbol Address 
+
+address   name                          
+-------   ----                          
+00000000  __TI_static_base__            
+00000000  g_pfnVectors                  
+00000200  __STACK_SIZE                  
+00000a27  main                          
+00000cc7  ESP_LED_Init                  
+00000cef  ESP_LED_ToggleRed             
+00000cfb  ESP_Init                      
+00000d03  ESP_SendString                
+00000d0f  ESP_SendChar                  
+00000d1f  ESP_ReadChar                  
+00000d27  ESP_ReadLine                  
+00000d77  ESP_SendABC                   
+00000fc1  ESP_ClearRxBuffer             
+00000fed  ESP_GetRxBuffer               
+00000ff1  ESP_GetRxPos                  
+00000ff7  ESP32_SendData                
+000011ad  QT1070_Init                   
+000012bd  QT1070_ReadReg                
+000012cd  QT1070_WriteReg               
+000012e7  QT1070_ReadChipID             
+000012f1  QT1070_ReadDetectStatus       
+000012fb  QT1070_ReadKeyStatus          
+00001305  QT1070_ReadKeySignal          
+0000132b  QT1070_ReadKeyReference       
+00001351  QT1070_ChangeAsserted         
+00001361  QT1070_SoftReset              
+000013af  QT1070_Calibrate              
+0000141d  UART5_Init                    
+000014ab  UART5_InChar                  
+000014bf  UART5_OutChar                 
+000014db  UART5_OutString               
+000014f9  UART5_Out_CRLF                
+00001509  UART5_InUDec                  
+0000158d  UART5_OutUDec                 
+000015bd  UART5_InUHex                  
+00001681  UART5_OutUHex                 
+000016e9  UART5_InString                
+00001779  UART_Init                     
+000017e1  UART_InChar                   
+000017f5  UART_OutChar                  
+00001811  UART_OutString                
+0000182f  UART_InUDec                   
+000018b3  UART_OutUDec                  
+000018e3  UART_InUHex                   
+000019a7  UART_OutUHex                  
+000019e3  outnibble                     
+00001a05  UART_OutUHex2                 
+00001a4d  UART_InString                 
+00001ac9  I2C_Init                      
+00001b2b  I2C_Recv                      
+00001b89  I2C_Recv2                     
+00001c11  I2C_Send1                     
+00001c63  I2C_Send2                     
+00001ced  I2C_Send3                     
+00001de5  ResetISR                      
+00001df1  SVC_Handler                   
+00001df3  DebugMon_Handler              
+00001df5  PendSV_Handler                
+00001df7  SysTick_Handler               
+00001df9  GPIOPortA_Handler             
+00001dfb  GPIOPortB_Handler             
+00001dfd  GPIOPortC_Handler             
+00001dff  GPIOPortD_Handler             
+00001e01  GPIOPortE_Handler             
+00001e03  UART0_Handler                 
+00001e05  UART1_Handler                 
+00001e07  SSI0_Handler                  
+00001e09  I2C0_Handler                  
+00001e0b  PWM0Fault_Handler             
+00001e0d  PWM0Generator0_Handler        
+00001e0f  PWM0Generator1_Handler        
+00001e11  PWM0Generator2_Handler        
+00001e13  Quadrature0_Handler           
+00001e15  ADC0Seq0_Handler              
+00001e17  ADC0Seq1_Handler              
+00001e19  ADC0Seq2_Handler              
+00001e1b  ADC0Seq3_Handler              
+00001e1d  WDT_Handler                   
+00001e1f  Timer0A_Handler               
+00001e21  Timer0B_Handler               
+00001e23  Timer1A_Handler               
+00001e25  Timer1B_Handler               
+00001e27  Timer2A_Handler               
+00001e29  Timer2B_Handler               
+00001e2b  Comp0_Handler                 
+00001e2d  Comp1_Handler                 
+00001e2f  Comp2_Handler                 
+00001e31  SysCtl_Handler                
+00001e33  FlashCtl_Handler              
+00001e35  GPIOPortF_Handler             
+00001e37  GPIOPortG_Handler             
+00001e39  GPIOPortH_Handler             
+00001e3b  UART2_Handler                 
+00001e3d  SSI1_Handler                  
+00001e3f  Timer3A_Handler               
+00001e41  Timer3B_Handler               
+00001e43  I2C1_Handler                  
+00001e45  Quadrature1_Handler           
+00001e47  CAN0_Handler                  
+00001e49  CAN1_Handler                  
+00001e4b  CAN2_Handler                  
+00001e4d  Ethernet_Handler              
+00001e4f  Hibernate_Handler             
+00001e51  USB0_Handler                  
+00001e53  PWM0Generator3_Handler        
+00001e55  uDMA_Handler                  
+00001e57  uDMA_Error                    
+00001e59  ADC1Seq0_Handler              
+00001e5b  ADC1Seq1_Handler              
+00001e5d  ADC1Seq2_Handler              
+00001e5f  ADC1Seq3_Handler              
+00001e61  I2S0_Handler                  
+00001e63  ExtBus_Handler                
+00001e65  GPIOPortJ_Handler             
+00001e67  GPIOPortK_Handler             
+00001e69  GPIOPortL_Handler             
+00001e6b  SSI2_Handler                  
+00001e6d  SSI3_Handler                  
+00001e6f  UART3_Handler                 
+00001e71  UART4_Handler                 
+00001e73  UART5_Handler                 
+00001e75  UART6_Handler                 
+00001e77  UART7_Handler                 
+00001e79  I2C2_Handler                  
+00001e7b  I2C3_Handler                  
+00001e7d  Timer4A_Handler               
+00001e7f  Timer4B_Handler               
+00001e81  Timer5A_Handler               
+00001e83  Timer5B_Handler               
+00001e85  WideTimer0A_Handler           
+00001e87  WideTimer0B_Handler           
+00001e89  WideTimer1A_Handler           
+00001e8b  WideTimer1B_Handler           
+00001e8d  WideTimer2A_Handler           
+00001e8f  WideTimer2B_Handler           
+00001e91  WideTimer3A_Handler           
+00001e93  WideTimer3B_Handler           
+00001e95  WideTimer4A_Handler           
+00001e97  WideTimer4B_Handler           
+00001e99  WideTimer5A_Handler           
+00001e9b  WideTimer5B_Handler           
+00001e9d  FPU_Handler                   
+00001e9f  PECI0_Handler                 
+00001ea1  LPC0_Handler                  
+00001ea3  I2C4_Handler                  
+00001ea5  I2C5_Handler                  
+00001ea7  GPIOPortM_Handler             
+00001ea9  GPIOPortN_Handler             
+00001eab  Quadrature2_Handler           
+00001ead  Fan0_Handler                  
+00001eaf  GPIOPortP_Handler             
+00001eb1  GPIOPortP1_Handler            
+00001eb3  GPIOPortP2_Handler            
+00001eb5  GPIOPortP3_Handler            
+00001eb7  GPIOPortP4_Handler            
+00001eb9  GPIOPortP5_Handler            
+00001ebb  GPIOPortP6_Handler            
+00001ebd  GPIOPortP7_Handler            
+00001ebf  GPIOPortQ_Handler             
+00001ec1  GPIOPortQ1_Handler            
+00001ec3  GPIOPortQ2_Handler            
+00001ec5  GPIOPortQ3_Handler            
+00001ec7  GPIOPortQ4_Handler            
+00001ec9  GPIOPortQ5_Handler            
+00001ecb  GPIOPortQ6_Handler            
+00001ecd  GPIOPortQ7_Handler            
+00001ecf  GPIOPortR_Handler             
+00001ed1  GPIOPortS_Handler             
+00001ed3  PWM1Generator0_Handler        
+00001ed5  PWM1Generator1_Handler        
+00001ed7  PWM1Generator2_Handler        
+00001ed9  PWM1Generator3_Handler        
+00001edb  PWM1Fault_Handler             
+00001edd  DisableInterrupts             
+00001ee1  EnableInterrupts              
+00001ee5  StartCritical                 
+00001eed  EndCritical                   
+00001ef3  WaitForInterrupt              
+00001ef9  dac_init                      
+00001f79  dac_output                    
+00001ff5  __aeabi_memcpy                
+00001ff5  __aeabi_memcpy4               
+00001ff5  __aeabi_memcpy8               
+00001ff5  memcpy                        
+00002091  Clock_InitFastest             
+00002107  Clock_GetFreq                 
+00002121  __TI_decompress_lzss          
+00002189  __TI_auto_init_nobinit_nopinit
+000021cd  _c_int00_noargs               
+00002201  __TI_zero_init_nomemset       
+0000221d  __TI_decompress_none          
+0000222b  _system_pre_init              
+0000222f  C$$EXIT                       
+0000222f  abort                         
+00002232  sineTable                     
+00002298  __TI_Handler_Table_Base       
+000022a4  __TI_Handler_Table_Limit      
+000022b0  __TI_CINIT_Base               
+000022c0  __TI_CINIT_Limit              
+20000000  __stack                       
+20000000  __start___llvm_prf_cnts       
+20000000  __stop___llvm_prf_cnts        
+20000200  __STACK_END                   
+20000200  __STACK_TOP                   
+ffffffff  __TI_pprof_out_hndl           
+ffffffff  __TI_prof_data_size           
+ffffffff  __TI_prof_data_start          
+ffffffff  __binit__                     
+ffffffff  __c_args__                    
+ffffffff  binit                         
+UNDEFED   __mpu_init                    
+UNDEFED   _system_post_cinit            
+
+[212 symbols]

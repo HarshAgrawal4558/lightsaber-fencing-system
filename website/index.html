@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>&#9876; Fencing Tournament</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Design: Industrial scoreboard -- dark steel, amber accents,
+   sharp geometry. Think stadium display board meets retro arcade.
+   ============================================================ */
+
+:root {
+  --p2:    #f0c040;
+  --p1:    #457b9d;
+  --bg:    #080808;
+  --surf:  #101010;
+  --card:  #141414;
+  --bord:  #1e1e1e;
+  --gold:  #f5d060;
+  --accent: #00b4d8;
+  --green: #27ae60;
+  --dim:   #333;
+  --text:  #d8d8d8;
+  --muted: #555;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+
+body {
+  background: var(--bg);
+  font-family: 'DM Mono', monospace;
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Scanline texture */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px, transparent 3px,
+    rgba(0,0,0,0.07) 3px, rgba(0,0,0,0.07) 4px
+  );
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* ---- Nav ---- */
+nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 28px;
+  border-bottom: 1px solid var(--bord);
+  position: sticky; top: 0;
+  background: rgba(8,8,8,0.94);
+  backdrop-filter: blur(10px);
+  z-index: 50;
+}
+.nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.5em; letter-spacing: 5px; color: var(--text);
+}
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.nav-tabs  { display: flex; gap: 4px; }
+
+.tab-btn {
+  background: none; border: 1px solid transparent;
+  color: var(--muted); font-family: 'DM Mono', monospace;
+  font-size: 0.68em; letter-spacing: 2px; padding: 6px 14px;
+  border-radius: 4px; cursor: pointer; transition: all 0.2s;
+}
+.tab-btn:hover  { color: var(--text); border-color: var(--bord); }
+.tab-btn.active { color: var(--gold); border-color: var(--gold); }
+
+/* Connection badge */
+.conn-badges { display: flex; gap: 6px; }
+.conn-badge {
+  font-size: 0.58em; letter-spacing: 1px; padding: 4px 9px;
+  border-radius: 3px; border: 1px solid var(--dim); color: var(--muted);
+  cursor: pointer; transition: all 0.2s; white-space: nowrap;
+}
+.conn-badge.connected    { border-color: var(--green); color: var(--green); }
+.conn-badge.disconnected { border-color: #c0392b; color: #c0392b; }
+.conn-badge.p1-badge.connected    { border-color: var(--p1); color: var(--p1); }
+.conn-badge.p2-badge.connected    { border-color: var(--p2); color: var(--p2); }
+.conn-badge:hover { opacity: 0.8; }
+
+/* ---- Views ---- */
+.view { display: none; max-width: 980px; margin: 0 auto; padding: 28px 20px; }
+.view.active { display: block; }
+
+/* ---- Settings modal ---- */
+.modal-bg {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+  z-index: 200; align-items: center; justify-content: center;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: var(--card); border: 1px solid var(--bord);
+  border-radius: 10px; padding: 32px; width: 360px;
+}
+.modal h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4em; letter-spacing: 4px; margin-bottom: 20px;
+  color: var(--gold);
+}
+.modal label { font-size: 0.65em; color: var(--muted); letter-spacing: 2px; display: block; margin-bottom: 6px; }
+.modal input {
+  width: 100%; background: var(--surf); border: 1px solid var(--bord);
+  border-radius: 5px; color: var(--text); font-family: 'DM Mono', monospace;
+  font-size: 0.9em; padding: 9px 12px; outline: none; margin-bottom: 16px;
+  transition: border-color 0.2s;
+}
+.modal input:focus { border-color: var(--gold); }
+.modal-btns { display: flex; gap: 10px; margin-top: 4px; }
+.modal-save {
+  flex: 1; background: var(--gold); color: #000;
+  font-family: 'Bebas Neue', sans-serif; font-size: 1em;
+  letter-spacing: 3px; padding: 11px; border: none;
+  border-radius: 5px; cursor: pointer; transition: background 0.2s;
+}
+.modal-save:hover { background: #f7da70; }
+.modal-cancel {
+  flex: 1; background: none; color: var(--muted);
+  font-family: 'DM Mono', monospace; font-size: 0.75em;
+  padding: 11px; border: 1px solid var(--bord);
+  border-radius: 5px; cursor: pointer; transition: all 0.2s;
+}
+.modal-cancel:hover { border-color: var(--text); color: var(--text); }
+
+/* ---- Setup view ---- */
+.setup-card {
+  background: var(--card); border: 1px solid var(--bord);
+  border-radius: 10px; padding: 36px; max-width: 520px; margin: 0 auto;
+}
+.setup-title {
+  font-family: 'Bebas Neue', sans-serif; font-size: 2.2em;
+  letter-spacing: 6px; text-align: center; margin-bottom: 6px;
+}
+.setup-sub {
+  font-size: 0.62em; color: var(--muted); text-align: center;
+  letter-spacing: 2px; margin-bottom: 32px;
+}
+.input-group { margin-bottom: 22px; }
+.input-group label {
+  display: block; font-size: 0.63em; letter-spacing: 2px; margin-bottom: 7px;
+}
+.input-group label.lbl-p1 { color: var(--p1); }
+.input-group label.lbl-p2 { color: var(--p2); }
+.input-group input {
+  width: 100%; background: var(--surf); border: 1px solid var(--bord);
+  border-radius: 6px; color: var(--text); font-family: 'DM Mono', monospace;
+  font-size: 1em; padding: 10px 14px; outline: none; transition: border-color 0.2s;
+}
+.input-group input:focus { border-color: var(--gold); }
+.vs-divider {
+  text-align: center; font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.6em; letter-spacing: 4px; color: var(--dim); margin: 18px 0;
+}
+.btn-primary {
+  width: 100%; padding: 14px; border: none; border-radius: 6px;
+  font-family: 'Bebas Neue', sans-serif; font-size: 1.2em;
+  letter-spacing: 4px; cursor: pointer; transition: all 0.2s;
+  background: var(--accent); color: #000;
+}
+.btn-primary:hover { background: #33c4e0; transform: translateY(-1px); }
+.btn-primary:disabled { background: var(--dim); color: var(--muted); cursor: not-allowed; transform: none; }
+
+/* ---- Match view ---- */
+.match-hdr {
+  text-align: center; margin-bottom: 22px;
+  padding-bottom: 18px; border-bottom: 1px solid var(--bord);
+}
+.match-title {
+  font-family: 'Bebas Neue', sans-serif; font-size: 2.4em; letter-spacing: 6px;
+}
+.round-ind { font-size: 0.62em; color: var(--muted); letter-spacing: 3px; margin-top: 5px; }
+
+/* Pips */
+.pips-row { display: flex; justify-content: center; gap: 48px; margin-bottom: 22px; }
+.pip-group { text-align: center; }
+.pip-lbl   { font-size: 0.58em; letter-spacing: 2px; margin-bottom: 8px; }
+.pip-group.pg1 .pip-lbl { color: var(--p1); }
+.pip-group.pg2 .pip-lbl { color: var(--p2); }
+.pips { display: flex; gap: 8px; justify-content: center; }
+.pip {
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid var(--dim); background: transparent; transition: all 0.3s;
+}
+.pg1 .pip.filled { background: var(--p1); border-color: var(--p1); box-shadow: 0 0 8px var(--p1); }
+.pg2 .pip.filled { background: var(--p2); border-color: var(--p2); box-shadow: 0 0 8px var(--p2); }
+
+/* Banner */
+.banner {
+  text-align: center; padding: 14px; border-radius: 8px;
+  font-family: 'Bebas Neue', sans-serif; font-size: 1.8em;
+  letter-spacing: 5px; margin-bottom: 20px; display: none;
+}
+.banner.show { display: block; }
+.banner.p1   { border: 1px solid var(--p1); color: var(--p1); background: rgba(69,123,157,0.08); }
+.banner.p2   { border: 1px solid var(--p2); color: var(--p2); background: rgba(240,192,64,0.08); }
+.banner.win  { border: 1px solid var(--gold); color: var(--gold); background: rgba(69,123,157,0.08); }
+
+/* Score row */
+.score-row {
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  gap: 12px; align-items: center; margin-bottom: 20px;
+}
+.score-card {
+  background: var(--card); border-radius: 10px;
+  padding: 28px 20px; text-align: center; transition: background 0.3s;
+}
+.score-card.sc1 { border: 1px solid rgba(69,123,157,0.35); }
+.score-card.sc2 { border: 1px solid rgba(240,192,64,0.35); }
+.score-name {
+  font-size: 0.62em; letter-spacing: 3px; margin-bottom: 10px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sc1 .score-name { color: var(--p1); }
+.sc2 .score-name { color: var(--p2); }
+.score-num { font-family: 'Bebas Neue', sans-serif; font-size: 5.5em; line-height: 1; }
+.sc1 .score-num { color: var(--p1); text-shadow: 0 0 40px rgba(240,192,64,0.3); }
+.sc2 .score-num { color: var(--p2); text-shadow: 0 0 40px rgba(69,123,157,0.3); }
+.vs-mid { font-family: 'Bebas Neue', sans-serif; font-size: 1.6em; color: var(--dim); text-align: center; }
+
+@keyframes fp1 { 0%{background:rgba(69,123,157,0.35);} 100%{background:var(--card);} }
+@keyframes fp2 { 0%{background:rgba(240,192,64,0.35);} 100%{background:var(--card);} }
+.flash1 { animation: fp1 0.6s ease; }
+.flash2 { animation: fp2 0.6s ease; }
+
+/* Controls */
+.controls {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  justify-content: center; margin-bottom: 22px;
+}
+.ctrl {
+  background: var(--surf); border: 1px solid var(--bord);
+  color: var(--text); font-family: 'DM Mono', monospace;
+  font-size: 0.68em; letter-spacing: 1px; padding: 8px 14px;
+  border-radius: 5px; cursor: pointer; transition: all 0.2s;
+}
+.ctrl:hover { border-color: var(--text); }
+.ctrl.go {
+  border-color: var(--gold); color: var(--gold);
+  font-family: 'Bebas Neue', sans-serif; font-size: 0.9em;
+  letter-spacing: 3px; padding: 10px 22px;
+}
+.ctrl.go:hover { background: rgba(69,123,157,0.1); }
+.ctrl.award { border-color: rgba(39,174,96,0.4); color: var(--green); }
+.ctrl.award:hover { background: rgba(39,174,96,0.1); }
+.ctrl.sub { border-color: rgba(69,123,157,0.4); color: var(--p1); }
+.ctrl.sub:hover { background: rgba(69,123,157,0.1); }
+
+/* Sensor section */
+.sensor-lbl { font-size: 0.58em; letter-spacing: 3px; color: var(--muted); margin-bottom: 10px; }
+.sensor-player-row { margin-bottom: 16px; }
+.sensor-player-label {
+  font-size: 0.58em; letter-spacing: 3px; margin-bottom: 8px;
+  padding-bottom: 5px; border-bottom: 1px solid var(--bord);
+}
+.s1-label { color: var(--p1); }
+.s2-label { color: var(--p2); }
+.sensor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 0; }
+.sensor-card {
+  background: var(--card); border: 1px solid var(--bord);
+  border-radius: 8px; padding: 16px;
+}
+.sensor-card.s1 { border-color: rgba(69,123,157,0.2); }
+.sensor-card.s2 { border-color: rgba(240,192,64,0.2); }
+.sensor-title { font-size: 0.58em; letter-spacing: 3px; margin-bottom: 12px; }
+.s1 .sensor-title { color: var(--p1); }
+.s2 .sensor-title { color: var(--p2); }
+.frow {
+  display: flex; justify-content: space-between;
+  padding: 5px 0; border-bottom: 1px solid var(--bord); font-size: 0.76em;
+}
+.frow:last-of-type { border: none; }
+.flbl { color: var(--muted); }
+.fval { transition: color 0.2s; }
+.fval.warn { color: var(--p1) !important; }
+.fval.ok   { color: var(--green) !important; }
+.bar-wrap { margin-top: 10px; }
+.bar-lbl  { font-size: 0.53em; color: var(--dim); margin-bottom: 3px; letter-spacing: 1px; }
+.bar-track { background: var(--bord); border-radius: 2px; height: 5px; margin-bottom: 5px; overflow: hidden; }
+.bar-fill  { height: 100%; border-radius: 2px; transition: width 0.3s ease; max-width: 100%; }
+.ref1 { background: rgba(69,123,157,0.25); }
+.sig1 { background: var(--p1); }
+.ref2 { background: rgba(240,192,64,0.25); }
+.sig2 { background: var(--p2); }
+
+/* Status bar */
+.sbar {
+  display: flex; justify-content: space-between;
+  font-size: 0.56em; color: var(--muted);
+  border-top: 1px solid var(--bord); padding-top: 12px;
+}
+.live-dot {
+  display: inline-block; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--green);
+  margin-right: 5px; animation: blink 1s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.2;} }
+
+/* ---- Leaderboard ---- */
+.lb-hdr { font-family: 'Bebas Neue', sans-serif; font-size: 2.2em; letter-spacing: 6px; margin-bottom: 6px; }
+.lb-sub { font-size: 0.6em; color: var(--muted); letter-spacing: 2px; margin-bottom: 8px; }
+.lb-actions { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+.lb-btn {
+  background: none; border: 1px solid var(--bord); color: var(--muted);
+  font-family: 'DM Mono', monospace; font-size: 0.68em; letter-spacing: 1px;
+  padding: 7px 14px; border-radius: 4px; cursor: pointer; transition: all 0.2s;
+}
+.lb-btn:hover { border-color: var(--text); color: var(--text); }
+.lb-btn.primary { border-color: var(--gold); color: var(--gold); }
+.lb-btn.primary:hover { background: rgba(69,123,157,0.1); }
+.lb-btn.danger { border-color: rgba(69,123,157,0.3); color: var(--p1); }
+.lb-btn.danger:hover { background: rgba(69,123,157,0.1); }
+.lb-table { width: 100%; border-collapse: collapse; }
+.lb-table th {
+  font-size: 0.58em; letter-spacing: 2px; color: var(--muted);
+  padding: 8px 12px; text-align: left;
+  border-bottom: 1px solid var(--bord); white-space: nowrap;
+}
+.lb-table td { padding: 11px 12px; font-size: 0.8em; border-bottom: 1px solid var(--bord); }
+.lb-table tr:hover td { background: var(--card); }
+.rnk { font-family: 'Bebas Neue', sans-serif; font-size: 1.3em; color: var(--muted); }
+.rnk.r1 { color: var(--gold); }
+.rnk.r2 { color: #aaa; }
+.rnk.r3 { color: #cd7f32; }
+.nm  { font-weight: 500; color: var(--text); }
+.pos { color: var(--green); }
+.neg { color: var(--p1); }
+.lb-empty { text-align: center; padding: 48px; color: var(--muted); font-size: 0.8em; letter-spacing: 2px; }
+.del-btn {
+  background: none; border: 1px solid rgba(69,123,157,0.3); color: var(--p1);
+  font-size: 0.72em; padding: 3px 8px; border-radius: 3px;
+  cursor: pointer; transition: all 0.2s; font-family: 'DM Mono', monospace;
+}
+.del-btn:hover { background: rgba(69,123,157,0.15); border-color: var(--p1); }
+.lb-save-status { font-size: 0.6em; color: var(--muted); margin-top: 12px; text-align: right; }
+
+/* Timer */
+.timer-wrap {
+  text-align: center; margin-bottom: 18px;
+}
+.timer-display {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3.2em; letter-spacing: 4px;
+  color: var(--accent); line-height: 1;
+  transition: color 0.3s;
+}
+.timer-display.urgent { color: var(--p1); }
+.timer-display.idle   { color: var(--dim); }
+.timer-display.active { color: var(--accent); }
+.timer-bar-track {
+  height: 4px; background: var(--bord);
+  border-radius: 2px; overflow: hidden; margin-top: 8px;
+}
+.timer-bar-fill {
+  height: 100%; background: var(--accent);
+  border-radius: 2px;
+  transition: width 1s linear, background 0.3s;
+}
+.timer-bar-fill.urgent { background: var(--p1); }
+
+/* Round duration slider on setup */
+.duration-row {
+  display: flex; align-items: center; gap: 12px;
+  margin-top: 18px; margin-bottom: 4px;
+}
+.duration-row label { font-size: 0.63em; letter-spacing: 2px; color: var(--muted); white-space: nowrap; }
+.duration-row input[type=range] {
+  flex: 1; accent-color: var(--accent); cursor: pointer;
+}
+.duration-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.1em; color: var(--accent); min-width: 40px; text-align: right;
+}
+
+/* Countdown overlay */
+.countdown-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.82); backdrop-filter: blur(6px);
+  z-index: 300; align-items: center; justify-content: center;
+  flex-direction: column; gap: 12px;
+}
+.countdown-overlay.show { display: flex; }
+.countdown-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 14em; line-height: 1; color: var(--gold);
+  animation: popIn 0.3s ease;
+}
+.countdown-label {
+  font-size: 0.9em; letter-spacing: 6px; color: var(--muted);
+}
+@keyframes popIn {
+  0%   { transform: scale(1.4); opacity: 0; }
+  100% { transform: scale(1);   opacity: 1; }
+}
+
+/* Round win overlay */
+.round-win-overlay {
+  display: none; position: fixed; inset: 0;
+  z-index: 400; align-items: center; justify-content: center;
+  flex-direction: column; gap: 16px; cursor: pointer;
+  animation: overlayFadeIn 0.25s ease;
+}
+.round-win-overlay.show { display: flex; }
+.round-win-overlay.p1bg { background: rgba(69,123,157,0.18); backdrop-filter: blur(8px); }
+.round-win-overlay.p2bg { background: rgba(240,192,64,0.18); backdrop-filter: blur(8px); }
+.rwo-round {
+  font-size: 0.7em; letter-spacing: 4px; color: rgba(255,255,255,0.5);
+}
+.rwo-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 7em; line-height: 1; letter-spacing: 4px;
+  animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+.rwo-sub {
+  font-size: 0.65em; letter-spacing: 5px; opacity: 0.6;
+}
+.rwo-hint {
+  font-size: 0.55em; letter-spacing: 3px; opacity: 0.35;
+  margin-top: 20px;
+}
+.round-win-overlay.p1bg .rwo-name { color: var(--p1); text-shadow: 0 0 60px rgba(69,123,157,0.6); }
+.round-win-overlay.p2bg .rwo-name { color: var(--p2); text-shadow: 0 0 60px rgba(240,192,64,0.6); }
+
+/* Match win overlay */
+.match-win-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.9); backdrop-filter: blur(10px);
+  z-index: 500; align-items: center; justify-content: center;
+  flex-direction: column; gap: 12px;
+}
+.match-win-overlay.show { display: flex; animation: overlayFadeIn 0.4s ease; }
+.mwo-trophy {
+  font-size: 3.5em; animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.mwo-label {
+  font-size: 0.65em; letter-spacing: 5px; color: var(--muted); margin-bottom: -4px;
+}
+.mwo-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 6em; line-height: 1; letter-spacing: 6px;
+  color: var(--gold); text-shadow: 0 0 60px rgba(69,123,157,0.4);
+  animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) 0.1s both;
+}
+.mwo-score {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4em; letter-spacing: 4px; color: var(--muted);
+  margin-bottom: 16px;
+}
+.mwo-btns { display: flex; gap: 14px; margin-top: 8px; }
+.mwo-btn {
+  font-family: 'Bebas Neue', sans-serif; font-size: 1.1em;
+  letter-spacing: 4px; padding: 14px 32px; border-radius: 6px;
+  cursor: pointer; border: none; transition: all 0.2s;
+}
+.mwo-btn.rematch {
+  background: var(--gold); color: #000;
+}
+.mwo-btn.rematch:hover { background: #f7da70; transform: translateY(-2px); }
+.mwo-btn.newmatch {
+  background: none; color: var(--text);
+  border: 1px solid var(--bord);
+}
+.mwo-btn.newmatch:hover { border-color: var(--text); transform: translateY(-2px); }
+
+@keyframes overlayFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Stat edit modal */
+.edit-modal-bg {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+  z-index: 600; align-items: center; justify-content: center;
+}
+.edit-modal-bg.open { display: flex; }
+.edit-modal {
+  background: var(--card); border: 1px solid var(--bord);
+  border-radius: 10px; padding: 28px; width: 380px; max-width: 95vw;
+}
+.edit-modal h3 {
+  font-family: 'Bebas Neue', sans-serif; font-size: 1.3em;
+  letter-spacing: 4px; color: var(--gold); margin-bottom: 18px;
+}
+.edit-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  margin-bottom: 18px;
+}
+.edit-field label {
+  display: block; font-size: 0.58em; letter-spacing: 2px;
+  color: var(--muted); margin-bottom: 5px;
+}
+.edit-field input {
+  width: 100%; background: var(--surf); border: 1px solid var(--bord);
+  border-radius: 5px; color: var(--text); font-family: 'DM Mono', monospace;
+  font-size: 0.9em; padding: 8px 10px; outline: none;
+  transition: border-color 0.2s;
+}
+.edit-field input:focus { border-color: var(--gold); }
+.edit-btns { display: flex; gap: 10px; }
+.edit-save {
+  flex: 1; background: var(--gold); color: #000;
+  font-family: 'Bebas Neue', sans-serif; font-size: 1em;
+  letter-spacing: 3px; padding: 10px; border: none;
+  border-radius: 5px; cursor: pointer;
+}
+.edit-save:hover { background: #f7da70; }
+.edit-cancel {
+  flex: 1; background: none; color: var(--muted);
+  font-family: 'DM Mono', monospace; font-size: 0.72em;
+  padding: 10px; border: 1px solid var(--bord);
+  border-radius: 5px; cursor: pointer;
+}
+.edit-cancel:hover { border-color: var(--text); color: var(--text); }
+.lb-table tr.editable { cursor: pointer; }
+.lb-table tr.editable:hover td { background: var(--surf); }
+
+@media(max-width:600px) {
+  .score-row { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .vs-mid { display: none; }
+  .score-num { font-size: 4em; }
+  .sensor-grid { grid-template-columns: 1fr; }
+  .lb-table th:nth-child(n+5), .lb-table td:nth-child(n+5) { display: none; }
+  .rwo-name { font-size: 4.5em; }
+  .mwo-name { font-size: 3.5em; }
+  .mwo-btns { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- ====================================================== -->
+<!--  Navigation                                            -->
+<!-- ====================================================== -->
+<nav>
+  <div class="nav-logo">&#9876; FENCE</div>
+  <div class="nav-right">
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="showView('setup')">SETUP</button>
+      <button class="tab-btn"        onclick="showView('match')">MATCH</button>
+      <button class="tab-btn"        onclick="showView('leaderboard')">LEADERBOARD</button>
+    </div>
+    <div class="conn-badges">
+      <div class="conn-badge p1-badge disconnected" id="conn-badge-p1" onclick="openSettings()" title="P1 ESP32">
+        P1: NOT SET
+      </div>
+      <div class="conn-badge p2-badge disconnected" id="conn-badge-p2" onclick="openSettings()" title="P2 ESP32">
+        P2: NOT SET
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ====================================================== -->
+<!--  Settings modal                                        -->
+<!-- ====================================================== -->
+<div class="modal-bg" id="settings-modal">
+  <div class="modal">
+    <h3>ESP32 CONNECTION</h3>
+    <label style="color:var(--p1)">PLAYER 1 ESP32 IP</label>
+    <input id="esp-ip-p1" type="text" placeholder="192.168.137.X" autocomplete="off">
+    <label style="color:var(--p2)">PLAYER 2 ESP32 IP</label>
+    <input id="esp-ip-p2" type="text" placeholder="192.168.137.Y" autocomplete="off">
+    <p style="font-size:0.58em;color:var(--muted);margin-bottom:16px;line-height:1.6;">
+      Check Arduino Serial Monitor after powering each ESP32.
+      HarshPC hotspot must be on first.
+    </p>
+    <div class="modal-btns">
+      <button class="modal-save"   onclick="saveSettings()">CONNECT</button>
+      <button class="modal-cancel" onclick="closeSettings()">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================== -->
+<!--  Countdown overlay                                     -->
+<!-- ====================================================== -->
+<div class="countdown-overlay" id="countdown-overlay">
+  <div class="countdown-num" id="countdown-num">3</div>
+  <div class="countdown-label" id="countdown-label">GET READY</div>
+</div>
+
+<!-- ====================================================== -->
+<!--  Round win overlay (click anywhere to dismiss)         -->
+<!-- ====================================================== -->
+<div class="round-win-overlay" id="rwo" onclick="dismissRoundWin()">
+  <div class="rwo-round"  id="rwo-round">ROUND 1</div>
+  <div class="rwo-name"   id="rwo-name">PLAYER</div>
+  <div class="rwo-sub"    id="rwo-sub">WINS THE ROUND</div>
+  <div class="rwo-hint">TAP ANYWHERE TO CONTINUE</div>
+</div>
+
+<!-- ====================================================== -->
+<!--  Match win overlay                                     -->
+<!-- ====================================================== -->
+<div class="match-win-overlay" id="mwo">
+  <div class="mwo-trophy">&#127942;</div>
+  <div class="mwo-label">MATCH WINNER</div>
+  <div class="mwo-name"  id="mwo-name">PLAYER</div>
+  <div class="mwo-score" id="mwo-score">2 &ndash; 0</div>
+  <div class="mwo-btns">
+    <button class="mwo-btn rematch"  onclick="doRematch()">REMATCH</button>
+    <button class="mwo-btn newmatch" onclick="doNewMatch()">NEW MATCH</button>
+  </div>
+</div>
+
+<!-- ====================================================== -->
+<!--  Stat edit modal                                       -->
+<!-- ====================================================== -->
+<div class="edit-modal-bg" id="edit-modal-bg">
+  <div class="edit-modal">
+    <h3 id="edit-modal-title">EDIT STATS</h3>
+    <div class="edit-grid">
+      <div class="edit-field"><label>MATCHES PLAYED</label><input type="number" id="e-mp" min="0"></div>
+      <div class="edit-field"><label>MATCHES WON</label>  <input type="number" id="e-mw" min="0"></div>
+      <div class="edit-field"><label>ROUNDS PLAYED</label><input type="number" id="e-rp" min="0"></div>
+      <div class="edit-field"><label>ROUNDS WON</label>   <input type="number" id="e-rw" min="0"></div>
+      <div class="edit-field"><label>HITS SCORED</label>  <input type="number" id="e-hs" min="0"></div>
+      <div class="edit-field"><label>HITS TAKEN</label>   <input type="number" id="e-ht" min="0"></div>
+    </div>
+    <div class="edit-btns">
+      <button class="edit-save"   onclick="saveEditModal()">SAVE</button>
+      <button class="edit-cancel" onclick="closeEditModal()">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================== -->
+<!--  SETUP VIEW                                            -->
+<!-- ====================================================== -->
+<div class="view active" id="view-setup">
+  <div class="setup-card">
+    <div class="setup-title">NEW MATCH</div>
+    <div class="setup-sub">ENTER PLAYER NAMES &nbsp;|&nbsp; BEST 2 OF 3</div>
+
+    <div class="input-group">
+      <label class="lbl-p1">PLAYER 1 &mdash; LEFT ELECTRODE</label>
+      <input id="p1-input" type="text" placeholder="Enter name..." maxlength="14" autocomplete="off">
+    </div>
+    <div class="vs-divider">VS</div>
+    <div class="input-group">
+      <label class="lbl-p2">PLAYER 2 &mdash; RIGHT ELECTRODE</label>
+      <input id="p2-input" type="text" placeholder="Enter name..." maxlength="14" autocomplete="off">
+    </div>
+
+    <div class="duration-row">
+      <label>ROUND TIMER</label>
+      <input type="range" id="duration-slider" min="15" max="60" value="30" step="5"
+             oninput="document.getElementById('duration-val').textContent=this.value+'s'">
+      <span class="duration-val" id="duration-val">30s</span>
+    </div>
+
+    <button class="btn-primary" onclick="startMatch()">START MATCH</button>
+  </div>
+</div>
+
+<!-- ====================================================== -->
+<!--  MATCH VIEW                                            -->
+<!-- ====================================================== -->
+<div class="view" id="view-match">
+
+  <div class="match-hdr">
+    <div class="match-title" id="match-title">MATCH</div>
+    <div class="round-ind"   id="round-ind">ROUND 1 OF 3</div>
+  </div>
+
+  <div class="pips-row">
+    <div class="pip-group pg1">
+      <div class="pip-lbl" id="p1-pip-lbl">P1</div>
+      <div class="pips">
+        <div class="pip" id="p1p0"></div>
+        <div class="pip" id="p1p1"></div>
+      </div>
+    </div>
+    <div class="pip-group pg2">
+      <div class="pip-lbl" id="p2-pip-lbl">P2</div>
+      <div class="pips">
+        <div class="pip" id="p2p0"></div>
+        <div class="pip" id="p2p1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timer -->
+  <div class="timer-wrap">
+    <div class="timer-display idle" id="timer-display">--:--</div>
+    <div class="timer-bar-track">
+      <div class="timer-bar-fill" id="timer-bar" style="width:100%"></div>
+    </div>
+  </div>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="score-row">
+    <div class="score-card sc1" id="card1">
+      <div class="score-name" id="p1-disp">PLAYER 1</div>
+      <div class="score-num"  id="p1-rw">0</div>
+    </div>
+    <div class="vs-mid">VS</div>
+    <div class="score-card sc2" id="card2">
+      <div class="score-name" id="p2-disp">PLAYER 2</div>
+      <div class="score-num"  id="p2-rw">0</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl go"    onclick="startRound()">&#9654; START ROUND</button>
+    <button class="ctrl award" onclick="awardRound(1)">&#43; P1 ROUND</button>
+    <button class="ctrl award" onclick="awardRound(2)">&#43; P2 ROUND</button>
+    <button class="ctrl sub"   onclick="subRound(1)">&#8722; P1 ROUND</button>
+    <button class="ctrl sub"   onclick="subRound(2)">&#8722; P2 ROUND</button>
+    <button class="ctrl sub"   onclick="resetRound()">RESET ROUND</button>
+    <button class="ctrl"       onclick="endMatchManual()">END MATCH</button>
+  </div>
+
+  <div class="sensor-lbl">LIVE SENSOR DATA</div>
+
+  <div class="sensor-player-row">
+    <div class="sensor-player-label s1-label" id="sensor-p1-lbl">PLAYER 1</div>
+    <div class="sensor-grid">
+      <div class="sensor-card s1">
+        <div class="sensor-title">LEFT ELECTRODE</div>
+        <div class="frow"><span class="flbl">REF</span>  <span class="fval" id="p1-lref">--</span></div>
+        <div class="frow"><span class="flbl">SIG</span>  <span class="fval" id="p1-lsig">--</span></div>
+        <div class="frow"><span class="flbl">DELTA</span><span class="fval" id="p1-ldelta">--</span></div>
+        <div class="bar-wrap">
+          <div class="bar-lbl">REF</div>
+          <div class="bar-track"><div class="bar-fill ref1" id="br-p1-lref" style="width:0%"></div></div>
+          <div class="bar-lbl">SIG</div>
+          <div class="bar-track"><div class="bar-fill sig1" id="br-p1-lsig" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="sensor-card s1">
+        <div class="sensor-title">RIGHT ELECTRODE</div>
+        <div class="frow"><span class="flbl">REF</span>  <span class="fval" id="p1-rref">--</span></div>
+        <div class="frow"><span class="flbl">SIG</span>  <span class="fval" id="p1-rsig">--</span></div>
+        <div class="frow"><span class="flbl">DELTA</span><span class="fval" id="p1-rdelta">--</span></div>
+        <div class="bar-wrap">
+          <div class="bar-lbl">REF</div>
+          <div class="bar-track"><div class="bar-fill ref1" id="br-p1-rref" style="width:0%"></div></div>
+          <div class="bar-lbl">SIG</div>
+          <div class="bar-track"><div class="bar-fill sig1" id="br-p1-rsig" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sensor-player-row">
+    <div class="sensor-player-label s2-label" id="sensor-p2-lbl">PLAYER 2</div>
+    <div class="sensor-grid">
+      <div class="sensor-card s2">
+        <div class="sensor-title">LEFT ELECTRODE</div>
+        <div class="frow"><span class="flbl">REF</span>  <span class="fval" id="p2-lref">--</span></div>
+        <div class="frow"><span class="flbl">SIG</span>  <span class="fval" id="p2-lsig">--</span></div>
+        <div class="frow"><span class="flbl">DELTA</span><span class="fval" id="p2-ldelta">--</span></div>
+        <div class="bar-wrap">
+          <div class="bar-lbl">REF</div>
+          <div class="bar-track"><div class="bar-fill ref2" id="br-p2-lref" style="width:0%"></div></div>
+          <div class="bar-lbl">SIG</div>
+          <div class="bar-track"><div class="bar-fill sig2" id="br-p2-rsig" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="sensor-card s2">
+        <div class="sensor-title">RIGHT ELECTRODE</div>
+        <div class="frow"><span class="flbl">REF</span>  <span class="fval" id="p2-rref">--</span></div>
+        <div class="frow"><span class="flbl">SIG</span>  <span class="fval" id="p2-rsig">--</span></div>
+        <div class="frow"><span class="flbl">DELTA</span><span class="fval" id="p2-rdelta">--</span></div>
+        <div class="bar-wrap">
+          <div class="bar-lbl">REF</div>
+          <div class="bar-track"><div class="bar-fill ref2" id="br-p2-rref" style="width:0%"></div></div>
+          <div class="bar-lbl">SIG</div>
+          <div class="bar-track"><div class="bar-fill sig2" id="br-p2-rsig" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sbar">
+    <span><span class="live-dot"></span>LIVE</span>
+    <span>P1 PKT: <span id="p1-pkts">0</span> &nbsp;|&nbsp; P2 PKT: <span id="p2-pkts">0</span></span>
+    <span id="uptime-disp">00:00</span>
+  </div>
+</div>
+
+<!-- ====================================================== -->
+<!--  LEADERBOARD VIEW                                      -->
+<!-- ====================================================== -->
+<div class="view" id="view-leaderboard">
+  <div class="lb-hdr">LEADERBOARD</div>
+  <div class="lb-sub">RANKED BY WIN RATE &nbsp;|&nbsp; THEN NET HITS &nbsp;|&nbsp; CLICK ROW TO EDIT</div>
+  <div class="lb-actions">
+    <button class="lb-btn danger" onclick="clearAllPlayers()">CLEAR ALL</button>
+  </div>
+  <div id="lb-content"><div class="lb-empty">Loading...</div></div>
+  <div class="lb-save-status" id="save-status"></div>
+</div>
+
+<script>
+// ============================================================
+//  CONFIG
+// ============================================================
+let espIP1 = localStorage.getItem('espIP1') || '';  // P1's vest ESP
+let espIP2 = localStorage.getItem('espIP2') || '';  // P2's vest ESP
+
+// ============================================================
+//  SETTINGS MODAL
+// ============================================================
+function openSettings() {
+  document.getElementById('esp-ip-p1').value = espIP1;
+  document.getElementById('esp-ip-p2').value = espIP2;
+  document.getElementById('settings-modal').classList.add('open');
+}
+function closeSettings() {
+  document.getElementById('settings-modal').classList.remove('open');
+}
+function saveSettings() {
+  espIP1 = document.getElementById('esp-ip-p1').value.trim();
+  espIP2 = document.getElementById('esp-ip-p2').value.trim();
+  localStorage.setItem('espIP1', espIP1);
+  localStorage.setItem('espIP2', espIP2);
+  closeSettings();
+  updateConnBadges(false, false);
+}
+function esp1(path) { return 'http://' + espIP1 + path; }
+function esp2(path) { return 'http://' + espIP2 + path; }
+
+// ============================================================
+//  VIEW SWITCHING
+// ============================================================
+function showView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    if (btn.textContent.toLowerCase().includes(v === 'leaderboard' ? 'leader' : v))
+      btn.classList.add('active');
+  });
+  if (v === 'leaderboard') renderLeaderboard();
+}
+
+// ============================================================
+//  MATCH STATE  (all game logic lives here now)
+// ============================================================
+let p1Name = '', p2Name = '';
+let p1RW = 0, p2RW = 0;       // round wins this match
+let prevLhit = 0, prevRhit = 0;
+let matchOver = false;
+let roundActive = false;
+let currentRound = 1;
+let roundDuration = 30;    // seconds, set from slider
+let timerInterval = null;  // setInterval handle
+let timerRemaining = 0;    // seconds left
+
+// Raw sensor snapshot from ESP32
+let sensor = { lref:0, rref:0, lsig:0, rsig:0, lhit:0, rhit:0, ldelta:0, rdelta:0, pkts:0, uptime:'00:00' };
+
+function startMatch() {
+  p1Name = document.getElementById('p1-input').value.trim();
+  p2Name = document.getElementById('p2-input').value.trim();
+  if (!p1Name || !p2Name) { alert('Enter both player names.'); return; }
+  if (p1Name === p2Name)  { alert('Names must be different.'); return; }
+  if (!espIP1 && !espIP2) { alert('Set at least one ESP32 IP (click connection badge).'); openSettings(); return; }
+
+  // Read round duration from slider
+  roundDuration = parseInt(document.getElementById('duration-slider').value);
+
+  // Reset all match state
+  p1RW = 0; p2RW = 0;
+  prevLhit = 0; prevRhit = 0;
+  matchOver = false; roundActive = false; currentRound = 1;
+  stopTimer();
+  setTimerDisplay(roundDuration, false);
+
+  // Update UI
+  document.getElementById('match-title').textContent = p1Name.toUpperCase() + ' VS ' + p2Name.toUpperCase();
+  document.getElementById('p1-disp').textContent = p1Name.toUpperCase();
+  document.getElementById('p2-disp').textContent = p2Name.toUpperCase();
+  document.getElementById('sensor-p1-lbl').textContent = p1Name.toUpperCase();
+  document.getElementById('sensor-p2-lbl').textContent = p2Name.toUpperCase();
+  document.getElementById('p1-pip-lbl').textContent = p1Name.toUpperCase();
+  document.getElementById('p2-pip-lbl').textContent = p2Name.toUpperCase();
+  document.getElementById('p1-rw').textContent = '0';
+  document.getElementById('p2-rw').textContent = '0';
+  document.getElementById('banner').classList.remove('show');
+  updatePips(0, 0);
+  showView('match');
+}
+
+function startRound() {
+  if (matchOver) return;
+  currentRound = p1RW + p2RW + 1;
+  document.getElementById('banner').classList.remove('show');
+  document.getElementById('round-ind').textContent = 'ROUND ' + currentRound + ' OF 3';
+  espPostBoth('/cmd', 'cmd=S');  // send S immediately when countdown starts
+  runCountdown(3, function() {
+    // Countdown done -- activate round
+    prevLhit = 0;
+    prevRhit = 0;
+    roundActive = true;
+    startTimer(roundDuration);
+  });
+}
+
+// 3-2-1 countdown overlay, then calls onDone()
+function runCountdown(from, onDone) {
+  const overlay = document.getElementById('countdown-overlay');
+  const numEl   = document.getElementById('countdown-num');
+  const lblEl   = document.getElementById('countdown-label');
+
+  overlay.classList.add('show');
+  let count = from;
+
+  function tick() {
+    numEl.style.animation = 'none';
+    void numEl.offsetWidth;           // force reflow to restart animation
+    numEl.style.animation = '';
+
+    if (count > 0) {
+      numEl.textContent = count;
+      lblEl.textContent = 'GET READY';
+      count--;
+      setTimeout(tick, 1000);
+    } else {
+      numEl.textContent = 'FENCE!';
+      lblEl.textContent = '';
+      setTimeout(function() {
+        overlay.classList.remove('show');
+        onDone();
+      }, 700);
+    }
+  }
+  tick();
+}
+
+// ---- Round timer --------------------------------------------------
+function startTimer(seconds) {
+  stopTimer();
+  timerRemaining = seconds;
+  updateTimerUI(seconds, seconds);
+
+  timerInterval = setInterval(function() {
+    timerRemaining--;
+    updateTimerUI(timerRemaining, seconds);
+
+    if (timerRemaining <= 0) {
+      stopTimer();
+      // Time up -- no hit, call it a draw round (no score change)
+      roundActive = false;
+      prevLhit = 0; prevRhit = 0;
+      espPostBoth('/cmd', 'cmd=E');
+      showBanner('TIME UP -- DRAW ROUND', 'win');
+      document.getElementById('timer-display').classList.add('idle');
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function updateTimerUI(remaining, total) {
+  const mins = Math.floor(remaining / 60);
+  const secs = remaining % 60;
+  const str  = (mins > 0 ? mins + ':' : '') + String(secs).padStart(2, '0');
+  const disp = document.getElementById('timer-display');
+  const bar  = document.getElementById('timer-bar');
+
+  disp.textContent = str;
+  const pct = total > 0 ? (remaining / total) * 100 : 0;
+  bar.style.width  = pct + '%';
+
+  const urgent = remaining <= 10;
+  disp.className = 'timer-display ' + (remaining === 0 ? 'idle' : urgent ? 'urgent' : '');
+  bar.className  = 'timer-bar-fill' + (urgent ? ' urgent' : '');
+}
+
+function setTimerDisplay(seconds, active) {
+  updateTimerUI(seconds, seconds);
+  document.getElementById('timer-display').className =
+    'timer-display ' + (active ? '' : 'idle');
+}
+
+function awardRound(player) {
+  stopTimer();
+  if (player === 1) p1RW++;
+  else              p2RW++;
+  roundActive = false;
+  updatePips(p1RW, p2RW);
+  document.getElementById('p1-rw').textContent = p1RW;
+  document.getElementById('p2-rw').textContent = p2RW;
+  showRoundWin(player === 1 ? p1Name : p2Name, player, p1RW + p2RW);
+  checkMatchOver();
+}
+
+function subRound(player) {
+  if (player === 1 && p1RW > 0) p1RW--;
+  if (player === 2 && p2RW > 0) p2RW--;
+  matchOver = false;
+  updatePips(p1RW, p2RW);
+  document.getElementById('p1-rw').textContent = p1RW;
+  document.getElementById('p2-rw').textContent = p2RW;
+  document.getElementById('banner').classList.remove('show');
+}
+
+function resetRound() {
+  roundActive = false;
+  stopTimer();
+  setTimerDisplay(roundDuration, false);
+  prevLhit = 0;
+  prevRhit = 0;
+  document.getElementById('banner').classList.remove('show');
+  espPostBoth('/cmd', 'cmd=E');
+}
+
+function endMatchManual() {
+  if (!confirm('End match and return to setup?')) return;
+  espPostBoth('/cmd', 'cmd=E');
+  stopTimer();
+  matchOver = false;
+  roundActive = false;
+  document.getElementById('banner').classList.remove('show');
+  showView('setup');
+}
+
+function checkMatchOver() {
+  if (matchOver) return;
+  if (p1RW >= 2 || p2RW >= 2) {
+    matchOver = true;
+    roundActive = false;
+    stopTimer();
+    setTimerDisplay(roundDuration, false);
+    espPostBoth('/cmd', 'cmd=E');
+    saveMatchResult(p1RW >= 2);
+    // Show match win overlay after a short delay so round win overlay
+    // can be seen first if it was just shown
+    setTimeout(function() {
+      const winner = p1RW >= 2 ? p1Name : p2Name;
+      const loser  = p1RW >= 2 ? p2Name : p1Name;
+      document.getElementById('mwo-name').textContent  = winner.toUpperCase();
+      document.getElementById('mwo-score').textContent = p1RW + ' - ' + p2RW;
+      // dismiss round win overlay if still showing
+      document.getElementById('rwo').classList.remove('show');
+      document.getElementById('mwo').classList.add('show');
+    }, 1200);
+  }
+}
+
+function showBanner(msg, cls) {
+  const b = document.getElementById('banner');
+  b.textContent = msg;
+  b.className = 'banner show ' + cls;
+}
+
+function updatePips(rw1, rw2) {
+  for (let i = 0; i < 2; i++) {
+    document.getElementById('p1p' + i).className = 'pip' + (i < rw1 ? ' filled' : '');
+    document.getElementById('p2p' + i).className = 'pip' + (i < rw2 ? ' filled' : '');
+  }
+}
+
+function flash(id, cls) {
+  const el = document.getElementById(id);
+  el.classList.remove('flash1', 'flash2');
+  void el.offsetWidth;
+  el.classList.add(cls);
+  setTimeout(() => el.classList.remove(cls), 700);
+}
+
+// ============================================================
+//  LIVE DATA POLLING
+// ============================================================
+// ============================================================
+//  Connection badge helpers
+// ============================================================
+function updateConnBadges(ok1, ok2) {
+  const b1 = document.getElementById('conn-badge-p1');
+  const b2 = document.getElementById('conn-badge-p2');
+  b1.textContent = 'P1: ' + (ok1 ? 'LIVE' : (espIP1 ? 'OFF' : 'NOT SET'));
+  b2.textContent = 'P2: ' + (ok2 ? 'LIVE' : (espIP2 ? 'OFF' : 'NOT SET'));
+  b1.className = 'conn-badge p1-badge ' + (ok1 ? 'connected' : 'disconnected');
+  b2.className = 'conn-badge p2-badge ' + (ok2 ? 'connected' : 'disconnected');
+}
+
+// ============================================================
+//  Dual-ESP polling with simultaneous hit detection
+// ============================================================
+
+// Fetch one ESP's /data with a timeout. Returns null on failure.
+async function fetchESP(url) {
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 1000);
+    const res = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(t);
+    if (!res.ok) return null;
+    return await res.json();
+  } catch(e) {
+    return null;
+  }
+}
+
+async function pollData() {
+  if (!espIP1 && !espIP2) { setTimeout(pollData, 2000); return; }
+
+  // Fetch both ESPs in parallel so we see both hits in the same window
+  const [d1, d2] = await Promise.all([
+    espIP1 ? fetchESP(esp1('/data')) : Promise.resolve(null),
+    espIP2 ? fetchESP(esp2('/data')) : Promise.resolve(null),
+  ]);
+
+  updateConnBadges(d1 !== null, d2 !== null);
+
+  // Update P1 sensor cards from d1
+  if (d1) {
+    sensor = d1;
+    setText('p1-lref',  d1.lref);  setText('p1-rref',  d1.rref);
+    setText('p1-lsig',  d1.lsig);  setText('p1-rsig',  d1.rsig);
+    setText('p1-pkts',  d1.pkts);
+    document.getElementById('uptime-disp').textContent = d1.uptime;
+    setDelta('p1-ldelta', d1.ldelta);
+    setDelta('p1-rdelta', d1.rdelta);
+    setBar('br-p1-lref', d1.lref); setBar('br-p1-lsig', d1.lsig);
+    setBar('br-p1-rref', d1.rref); setBar('br-p1-rsig', d1.rsig);
+  }
+
+  // Update P2 sensor cards from d2
+  if (d2) {
+    sensor = sensor || d2;
+    setText('p2-lref',  d2.lref);  setText('p2-rref',  d2.rref);
+    setText('p2-lsig',  d2.lsig);  setText('p2-rsig',  d2.rsig);
+    setText('p2-pkts',  d2.pkts);
+    if (!d1) document.getElementById('uptime-disp').textContent = d2.uptime;
+    setDelta('p2-ldelta', d2.ldelta);
+    setDelta('p2-rdelta', d2.rdelta);
+    setBar('br-p2-lref', d2.lref); setBar('br-p2-lsig', d2.lsig);
+    setBar('br-p2-rref', d2.rref); setBar('br-p2-rsig', d2.rsig);
+  }
+
+  // Hit detection -- only when a round is active
+  if (roundActive && !matchOver) {
+    // A hit on P1's vest means P1 was touched -> P2 scores
+    // A hit on P2's vest means P2 was touched -> P1 scores
+    const p1Hit = d1 !== null && (d1.lhit === 1 || d1.rhit === 1) && prevLhit === 0;
+    const p2Hit = d2 !== null && (d2.lhit === 1 || d2.rhit === 1) && prevRhit === 0;
+
+    if (p1Hit) prevLhit = 1;  // latch to prevent re-trigger
+    if (p2Hit) prevRhit = 1;
+
+    if (p1Hit && p2Hit) {
+      // Both hit in the same poll window -> draw round
+      roundActive = false;
+      stopTimer();
+      flash('card1', 'flash1');
+      flash('card2', 'flash2');
+      espPostBoth('/cmd', 'cmd=E');
+      showBanner('DOUBLE HIT -- DRAW ROUND', 'win');
+      document.getElementById('banner').classList.add('show');
+    } else if (p1Hit) {
+      // P1's vest hit -> P2 wins the round
+      roundActive = false;
+      stopTimer();
+      flash('card1', 'flash1');
+      p2RW++;
+      updatePips(p1RW, p2RW);
+      document.getElementById('p2-rw').textContent = p2RW;
+      espPostBoth('/cmd', 'cmd=E');
+      showRoundWin(p2Name, 2, p1RW + p2RW);
+      checkMatchOver();
+    } else if (p2Hit) {
+      // P2's vest hit -> P1 wins the round
+      roundActive = false;
+      stopTimer();
+      flash('card2', 'flash2');
+      p1RW++;
+      updatePips(p1RW, p2RW);
+      document.getElementById('p1-rw').textContent = p1RW;
+      espPostBoth('/cmd', 'cmd=E');
+      showRoundWin(p1Name, 1, p1RW + p2RW);
+      checkMatchOver();
+    }
+  }
+
+  setTimeout(pollData, 500);
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+function setDelta(id, val) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = val;
+  el.className = 'fval ' + (val > 40 ? 'warn' : 'ok');
+}
+
+function setBar(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.style.width = Math.min(100, Math.round(val * 100 / 4000)) + '%';
+}
+
+// Post to a single ESP (used internally)
+async function espPostOne(url, body) {
+  try {
+    await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: body
+    });
+  } catch(e) { /* ignore */ }
+}
+
+// Post to both ESPs simultaneously
+async function espPostBoth(path, body) {
+  await Promise.all([
+    espIP1 ? espPostOne(esp1(path), body) : Promise.resolve(),
+    espIP2 ? espPostOne(esp2(path), body) : Promise.resolve(),
+  ]);
+}
+
+// ============================================================
+//  LEADERBOARD  (auto-saved to leaderboard.json via server.py)
+// ============================================================
+
+// players = { name: { mp, mw, rp, rw, hs, ht } }
+let players = {};
+
+// Load leaderboard from server on startup
+async function loadLeaderboard() {
+  try {
+    const res = await fetch('/leaderboard');
+    if (res.ok) {
+      const data = await res.json();
+      players = data;
+      renderLeaderboard();
+      const now = new Date().toLocaleTimeString();
+      document.getElementById('save-status').textContent = 'Loaded at ' + now;
+    }
+  } catch(e) {
+    console.warn('Could not load leaderboard:', e);
+    document.getElementById('save-status').textContent = 'Run server.py to enable auto-save';
+  }
+}
+
+// Save leaderboard to server (called automatically after every match/delete)
+async function saveLeaderboard() {
+  try {
+    const res = await fetch('/leaderboard', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(players, null, 2)
+    });
+    if (res.ok) {
+      const now = new Date().toLocaleTimeString();
+      document.getElementById('save-status').textContent = 'Auto-saved at ' + now;
+    }
+  } catch(e) {
+    console.warn('Could not save leaderboard:', e);
+  }
+}
+
+function saveMatchResult(p1Won) {
+  [p1Name, p2Name].forEach(n => {
+    if (!players[n]) players[n] = { mp:0, mw:0, rp:0, rw:0, hs:0, ht:0 };
+  });
+  players[p1Name].mp++;
+  players[p2Name].mp++;
+  players[p1Name].rp += p1RW + p2RW;
+  players[p2Name].rp += p1RW + p2RW;
+  players[p1Name].rw += p1RW;
+  players[p2Name].rw += p2RW;
+  if (p1Won) players[p1Name].mw++;
+  else       players[p2Name].mw++;
+  renderLeaderboard();
+  saveLeaderboard();
+}
+
+function renderLeaderboard() {
+  const el = document.getElementById('lb-content');
+  const list = Object.entries(players).map(([name, p]) => {
+    const wr  = p.mp > 0 ? Math.round(p.mw * 100 / p.mp) : 0;
+    const net = (p.hs || 0) - (p.ht || 0);
+    return { name, ...p, wr, net };
+  });
+
+  if (list.length === 0) {
+    el.innerHTML = '<div class="lb-empty">NO PLAYERS YET -- PLAY A MATCH FIRST</div>';
+    return;
+  }
+
+  list.sort((a, b) => b.wr !== a.wr ? b.wr - a.wr : b.net !== a.net ? b.net - a.net : b.mp - a.mp);
+
+  let html = `<table class="lb-table"><thead><tr>
+    <th>#</th><th>NAME</th><th>MATCHES</th><th>WIN RATE</th>
+    <th>NET HITS</th><th>HS</th><th>HT</th><th>ROUNDS</th><th></th>
+  </tr></thead><tbody>`;
+
+  list.forEach((p, i) => {
+    const r = i + 1;
+    const rc = r <= 3 ? ' r' + r : '';
+    const nc = (p.net >= 0) ? 'pos' : 'neg';
+    html += `<tr class="editable" onclick="openEditModal('${p.name}')">
+      <td><span class="rnk${rc}">${r}</span></td>
+      <td class="nm">${p.name}</td>
+      <td>${p.mw}W / ${p.mp - p.mw}L</td>
+      <td>${p.wr}%</td>
+      <td class="${nc}">${p.net >= 0 ? '+' : ''}${p.net}</td>
+      <td>${p.hs || 0}</td><td>${p.ht || 0}</td>
+      <td>${p.rw} / ${p.rp}</td>
+      <td><button class="del-btn" onclick="event.stopPropagation();deletePlayer('${p.name}')">&#10005;</button></td>
+    </tr>`;
+  });
+
+  el.innerHTML = html + '</tbody></table>';
+}
+
+function deletePlayer(name) {
+  if (!confirm('Delete ' + name + '? Cannot be undone.')) return;
+  delete players[name];
+  renderLeaderboard();
+  saveLeaderboard();
+}
+
+function clearAllPlayers() {
+  if (!confirm('Clear ALL player data? Cannot be undone.')) return;
+  players = {};
+  renderLeaderboard();
+  saveLeaderboard();
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+// ============================================================
+//  Round win overlay
+// ============================================================
+function showRoundWin(name, player, roundNum) {
+  const ov = document.getElementById('rwo');
+  document.getElementById('rwo-round').textContent = 'ROUND ' + roundNum;
+  document.getElementById('rwo-name').textContent  = name.toUpperCase();
+  document.getElementById('rwo-sub').textContent   = 'WINS THE ROUND';
+  ov.className = 'round-win-overlay show ' + (player === 1 ? 'p1bg' : 'p2bg');
+}
+
+function dismissRoundWin() {
+  document.getElementById('rwo').classList.remove('show');
+}
+
+// ============================================================
+//  Match win overlay -- rematch / new match
+// ============================================================
+function doRematch() {
+  document.getElementById('mwo').classList.remove('show');
+  // Keep same player names, reset rounds
+  p1RW = 0; p2RW = 0;
+  prevLhit = 0; prevRhit = 0;
+  matchOver = false; roundActive = false; currentRound = 1;
+  stopTimer();
+  updatePips(0, 0);
+  document.getElementById('p1-rw').textContent = '0';
+  document.getElementById('p2-rw').textContent = '0';
+  document.getElementById('banner').classList.remove('show');
+  setTimerDisplay(roundDuration, false);
+  showView('match');
+}
+
+function doNewMatch() {
+  document.getElementById('mwo').classList.remove('show');
+  // Clear name inputs with a fade effect
+  const p1in = document.getElementById('p1-input');
+  const p2in = document.getElementById('p2-input');
+  p1in.style.transition = 'opacity 0.4s';
+  p2in.style.transition = 'opacity 0.4s';
+  p1in.style.opacity = '0';
+  p2in.style.opacity = '0';
+  setTimeout(function() {
+    p1in.value = ''; p2in.value = '';
+    p1in.style.opacity = '1'; p2in.style.opacity = '1';
+  }, 400);
+  matchOver = false; roundActive = false;
+  stopTimer();
+  showView('setup');
+}
+
+// ============================================================
+//  Stat edit modal
+// ============================================================
+let editingPlayer = null;
+
+function openEditModal(name) {
+  editingPlayer = name;
+  const p = players[name];
+  if (!p) return;
+  document.getElementById('edit-modal-title').textContent = 'EDIT: ' + name.toUpperCase();
+  document.getElementById('e-mp').value = p.mp || 0;
+  document.getElementById('e-mw').value = p.mw || 0;
+  document.getElementById('e-rp').value = p.rp || 0;
+  document.getElementById('e-rw').value = p.rw || 0;
+  document.getElementById('e-hs').value = p.hs || 0;
+  document.getElementById('e-ht').value = p.ht || 0;
+  document.getElementById('edit-modal-bg').classList.add('open');
+}
+
+function closeEditModal() {
+  document.getElementById('edit-modal-bg').classList.remove('open');
+  editingPlayer = null;
+}
+
+function saveEditModal() {
+  if (!editingPlayer) return;
+  players[editingPlayer] = {
+    mp: Math.max(0, parseInt(document.getElementById('e-mp').value) || 0),
+    mw: Math.max(0, parseInt(document.getElementById('e-mw').value) || 0),
+    rp: Math.max(0, parseInt(document.getElementById('e-rp').value) || 0),
+    rw: Math.max(0, parseInt(document.getElementById('e-rw').value) || 0),
+    hs: Math.max(0, parseInt(document.getElementById('e-hs').value) || 0),
+    ht: Math.max(0, parseInt(document.getElementById('e-ht').value) || 0),
+  };
+  closeEditModal();
+  renderLeaderboard();
+  saveLeaderboard();
+}
+
+// Close edit modal on background click
+document.getElementById('edit-modal-bg').addEventListener('click', function(e) {
+  if (e.target === this) closeEditModal();
+});
+
+updateConnBadges(false, false);
+loadLeaderboard();   // auto-load saved leaderboard from server.py
+pollData();
+</script>
+</body>
+</html>
